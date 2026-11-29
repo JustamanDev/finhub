@@ -7,6 +7,7 @@
 | Приоритет | Файл | Когда |
 |-----------|------|-------|
 | 1 | [docs/agent/state.md](docs/agent/state.md) | Текущий статус, активная работа, блокеры |
+| — | [docs/agent/PASSPORT.md](docs/agent/PASSPORT.md) | Витрина для OwnerMe: стадия, следующий шаг, ожидания |
 | 2 | [docs/agent/project.md](docs/agent/project.md) | Стек, приложения, entry points |
 | 3 | [docs/agent/architecture.md](docs/agent/architecture.md) | Потоки данных, ключевые модули |
 | 4 | [docs/agent/conventions.md](docs/agent/conventions.md) | Куда класть код, паттерны |
@@ -42,6 +43,7 @@
 6. **Бот async:** blocking I/O только через `asyncio.to_thread` или ORM async (`aget`, `acreate`).
 7. **Тесты:** SQLite in-memory при `manage.py test`.
 8. **Ревью перед PR** — skill `review-protocol` (anti-loop): только P0/P1, max 3 раунда Bugbot, P2 в backlog. Не использовать «maximally critical» без severity gate.
+9. **Паспорт для OwnerMe** — в конце сессии сверь `docs/agent/PASSPORT.md` (формат `passport: 1`, до 60 строк, без истории): перепиши его целиком, если изменились состояние, следующий шаг, ожидания, сроки или блокеры, и обнови `updated`. Канон статуса — `state.md`; паспорт его не заменяет.
 
 ## Ключевые команды
 
