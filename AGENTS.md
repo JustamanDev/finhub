@@ -7,6 +7,7 @@
 | Приоритет | Файл | Когда |
 |-----------|------|-------|
 | 1 | [docs/agent/state.md](docs/agent/state.md) | Текущий статус, активная работа, блокеры |
+| — | [docs/agent/PASSPORT.md](docs/agent/PASSPORT.md) | Витрина для OwnerMe: стадия, следующий шаг, ожидания |
 | 2 | [docs/agent/project.md](docs/agent/project.md) | Стек, приложения, entry points |
 | 3 | [docs/agent/architecture.md](docs/agent/architecture.md) | Потоки данных, ключевые модули |
 | 4 | [docs/agent/conventions.md](docs/agent/conventions.md) | Куда класть код, паттерны |
@@ -28,7 +29,7 @@
 
 ## Активная разработка
 
-**Фаза:** бот в проде. Учёт, отчёты, цели и конверты, голос, консультант. Финансист собран в ветке `feature/advisor-analyst` и ещё не в проде. План: [docs/agent/advisor-analyst.md](docs/agent/advisor-analyst.md).
+**Фаза:** бот в проде. Учёт, отчёты, цели и конверты, голос, консультант и финансист. Активной очереди нет. План финансиста как справочник: [docs/agent/advisor-analyst.md](docs/agent/advisor-analyst.md).
 
 Повторы и долги уже в боте, отдельными модулями. План: [docs/agent/recurring-and-debts.md](docs/agent/recurring-and-debts.md). Дальше без очереди: [docs/agent/ideas.md](docs/agent/ideas.md). План голоса, уже сданного: [docs/agent/voice-input.md](docs/agent/voice-input.md).
 
@@ -42,6 +43,7 @@
 6. **Бот async:** blocking I/O только через `asyncio.to_thread` или ORM async (`aget`, `acreate`).
 7. **Тесты:** SQLite in-memory при `manage.py test`.
 8. **Ревью перед PR** — skill `review-protocol` (anti-loop): только P0/P1, max 3 раунда Bugbot, P2 в backlog. Не использовать «maximally critical» без severity gate.
+9. **Паспорт для OwnerMe** — в конце сессии сверь `docs/agent/PASSPORT.md` (формат `passport: 1`, до 60 строк, без истории): перепиши его целиком, если изменились состояние, следующий шаг, ожидания, сроки или блокеры, и обнови `updated`. Канон статуса — `state.md`; паспорт его не заменяет.
 
 ## Ключевые команды
 
