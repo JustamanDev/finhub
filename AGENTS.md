@@ -29,7 +29,7 @@
 
 ## Активная разработка
 
-**Фаза:** бот в проде. Учёт, отчёты, цели и конверты, голос, консультант. Финансист собран в ветке `feature/advisor-analyst` и ещё не в проде. План: [docs/agent/advisor-analyst.md](docs/agent/advisor-analyst.md).
+**Фаза:** бот в проде. Учёт, отчёты, цели и конверты, голос, консультант и финансист. Активной очереди нет. План финансиста как справочник: [docs/agent/advisor-analyst.md](docs/agent/advisor-analyst.md).
 
 Повторы и долги уже в боте, отдельными модулями. План: [docs/agent/recurring-and-debts.md](docs/agent/recurring-and-debts.md). Дальше без очереди: [docs/agent/ideas.md](docs/agent/ideas.md). План голоса, уже сданного: [docs/agent/voice-input.md](docs/agent/voice-input.md).
 
