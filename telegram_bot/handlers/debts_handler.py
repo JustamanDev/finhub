@@ -161,15 +161,19 @@ class DebtsHandler(BaseHandler):
             )
             debt.full_clean()
             debt.save()
-            return debt
+            base = base_for_user(user)
+            side = 'я должен' if debt.direction == Debt.OWE else 'мне должны'
+            text = (
+                f'{debt.counterparty}: {side} '
+                f'{native_with_base(debt.principal, debt.currency, base)}.'
+            )
+            return debt.id, text
 
-        debt = await sync_to_async(_save)()
+        debt_id, text = await sync_to_async(_save)()
         context.user_data.pop(DRAFT_KEY, None)
-        base = await sync_to_async(base_for_user)(user)
-        side = 'я должен' if debt.direction == Debt.OWE else 'мне должны'
         await update.effective_chat.send_message(
-            f'{debt.counterparty}: {side} {native_with_base(debt.principal, debt.currency, base)}.',
-            reply_markup=debt_card_keyboard(debt.id),
+            text,
+            reply_markup=debt_card_keyboard(debt_id),
         )
 
     async def _open_card(self, query, telegram_user, debt_id: int) -> None:
@@ -179,29 +183,25 @@ class DebtsHandler(BaseHandler):
             debt = Debt.objects.filter(id=debt_id, user=user, is_open=True).first()
             if debt is None:
                 return None
+            base = base_for_user(user)
+            side = 'Я должен' if debt.direction == Debt.OWE else 'Мне должны'
+            code = debt.currency
             return {
                 'id': debt.id,
-                'counterparty': debt.counterparty,
-                'direction': debt.direction,
-                'principal': debt.principal,
-                'remaining': debt.remaining,
-                'currency': debt.currency,
+                'text': (
+                    f'{debt.counterparty}\n'
+                    f'{side}. Было {format_money(debt.principal, code)}, '
+                    f'осталось {native_with_base(debt.remaining, code, base)}.'
+                ),
             }
 
         card = await sync_to_async(_load)()
         if card is None:
             await query.answer('Долг не найден')
             return
-        base = await sync_to_async(base_for_user)(user)
-        side = 'Я должен' if card['direction'] == Debt.OWE else 'Мне должны'
-        code = card['currency']
         await safe_edit_message_text(
             query,
-            text=(
-                f'{card["counterparty"]}\n'
-                f'{side}. Было {format_money(card["principal"], code)}, '
-                f'осталось {native_with_base(card["remaining"], code, base)}.'
-            ),
+            text=card['text'],
             reply_markup=debt_card_keyboard(card['id']),
         )
 
@@ -234,12 +234,15 @@ class DebtsHandler(BaseHandler):
                     f'{format_money(payment.input_amount, payment.input_currency)} '
                     f'→ {paid}'
                 )
+            base = base_for_user(user)
+            left = ''
+            if debt.is_open:
+                left = native_with_base(debt.remaining, debt.currency, base)
             return {
                 'is_open': debt.is_open,
-                'remaining': debt.remaining,
                 'counterparty': debt.counterparty,
-                'currency': debt.currency,
                 'paid': paid,
+                'left': left,
             }, None
 
         card, error = await sync_to_async(_apply)()
@@ -247,11 +250,9 @@ class DebtsHandler(BaseHandler):
             await update.effective_chat.send_message(error)
             return
         context.user_data.pop(PAY_KEY, None)
-        base = await sync_to_async(base_for_user)(user)
         if card['is_open']:
-            left = native_with_base(card['remaining'], card['currency'], base)
             await update.effective_chat.send_message(
-                f'Принял {card["paid"]}. Осталось {left}.',
+                f'Принял {card["paid"]}. Осталось {card["left"]}.',
             )
         else:
             await update.effective_chat.send_message(f'{card["counterparty"]}: долг закрыт.')

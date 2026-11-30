@@ -90,3 +90,68 @@ class DebtTests(TestCase):
         payment = debt.payments.get()
         self.assertEqual(payment.amount, Decimal('170000.00'))
         self.assertEqual(payment.input_currency, 'RUB')
+
+    def test_debt_card_and_create_read_the_rate_off_the_event_loop(self):
+        from asgiref.sync import async_to_sync
+        from unittest.mock import AsyncMock, patch
+
+        from telegram_bot.handlers.debts_handler import DebtsHandler
+        from telegram_bot.models import TelegramUser
+        from transactions.exchange import moscow_today
+        from transactions.models import ExchangeRate
+
+        user = User.objects.create_user(username='vnd-card', password='x')
+        telegram_user = TelegramUser.objects.create(
+            user=user,
+            telegram_id=88001,
+            username='vnd-card',
+        )
+        ExchangeRate.objects.create(
+            rate_date=date(2026, 11, 30),
+            base_currency='VND',
+            quote_currency='RUB',
+            nominal=1,
+            value=Decimal('0.004'),
+            rate=Decimal('0.004'),
+            fetched_on=moscow_today(),
+        )
+        debt = Debt.objects.create(
+            user=user,
+            counterparty='Ань',
+            direction=Debt.OWED,
+            principal=Decimal('170000'),
+            currency='VND',
+        )
+        shown = {}
+
+        async def capture_edit(_query, *, text, reply_markup):
+            shown['card'] = text
+
+        query = type('Query', (), {'answer': AsyncMock()})()
+        with patch(
+            'telegram_bot.handlers.debts_handler.safe_edit_message_text',
+            capture_edit,
+        ):
+            async_to_sync(DebtsHandler()._open_card)(query, telegram_user, debt.id)
+        self.assertIn('170 000 ₫', shown['card'])
+        self.assertIn('≈ 680 ₽', shown['card'])
+
+        sent = {}
+
+        class Chat:
+            async def send_message(self, text, reply_markup=None):
+                sent['text'] = text
+
+        update = type('Update', (), {'effective_chat': Chat()})()
+        context = type('Context', (), {'user_data': {}})()
+        async_to_sync(DebtsHandler().finish_create)(
+            update,
+            context,
+            telegram_user,
+            Decimal('50000'),
+            'VND',
+            counterparty='Маша',
+            direction=Debt.OWE,
+        )
+        self.assertIn('50 000 ₫', sent['text'])
+        self.assertIn('≈ 200 ₽', sent['text'])
