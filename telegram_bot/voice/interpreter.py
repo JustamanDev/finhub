@@ -12,7 +12,6 @@ from pathlib import Path
 from django.contrib.auth.models import User
 from categories.models import Category
 from telegram_bot.utils.currency_text import (
-    CURRENCY_WORD,
     currency_suffix,
     detect_currency_mention,
     normalize_currency_token,
@@ -74,12 +73,7 @@ RESPONSE_SCHEMA = {
     'additionalProperties': False,
 }
 
-NATURAL_VOICE_RE = re.compile(
-    r'(?i)^(?:добавь|запиши|создай|потрать|расход)\s+'
-    r'(\d+(?:[.,]\d+)?)\s*'
-    rf'({CURRENCY_WORD}\.?\s*)?'
-    r'(?:в\s+)?(?:категори(?:ю|и)\s+)?(.+?)[.\s]*$'
-)
+NATURAL_VOICE_RE = re.compile(TextCommandParser.NATURAL_VOICE_PATTERN)
 
 NATURAL_INCOME_VOICE_RE = re.compile(
     r'(?i)^(?:получил|заработал|доход|зачисли|пришло)\s+'
@@ -174,6 +168,7 @@ def _compact_natural_phrase(text: str) -> str | None:
     if not match:
         return None
     amount, currency_token, category = match.groups()
+    amount = re.sub(r'\s', '', amount)
     suffix = currency_suffix(normalize_currency_token(currency_token))
     return f'{amount}{suffix} {category.strip().strip(".")}'
 
