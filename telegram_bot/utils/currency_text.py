@@ -13,6 +13,9 @@ from transactions.currencies import (
 
 ENTRY_CURRENCY_KEY = 'entry_currency'
 
+# Grouped thousands in ordinary, non-breaking and narrow non-breaking spaces.
+AMOUNT_PATTERN = r'(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d+)?'
+
 # Полные слова валюты. Одиночные «р»/«д» сюда не входят:
 # иначе «ресторан» теряет первую букву.
 _WORD_ALIASES = sorted(
@@ -39,7 +42,7 @@ _SYMBOLS = ''.join(
 )
 
 _LEADING_AMOUNT = re.compile(
-    rf'^(?P<amount>[+-]?\d+(?:[.,]\d+)?)'
+    rf'^(?P<amount>[+-]?{AMOUNT_PATTERN})'
     rf'(?:'
     rf'(?P<glued>[{re.escape(_SYMBOLS)}рд])'
     rf'|(?P<code>{_CODES})'
@@ -139,7 +142,7 @@ def parse_leading_amount(text: str) -> dict | None:
     token = match.group('glued') or match.group('code') or match.group('word')
     rest = (match.group('rest') or '').strip()
     return {
-        'amount': match.group('amount'),
+        'amount': re.sub(r'\s', '', match.group('amount')),
         'currency': normalize_currency_token(token),
         'rest': rest,
     }

@@ -4,6 +4,8 @@
 **Branch:** `feature/voice-input`  
 **Reference:** `../AudioToText` — паттерны Whisper перенесены
 
+Диагностика расхода 2026-12-03 и локальная регрессия VND: [отчёт](voice-expense-2026-12-03.md). Production-причина пока не подтверждена.
+
 ## Pipeline
 
 ```

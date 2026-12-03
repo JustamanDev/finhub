@@ -11,6 +11,7 @@ from typing import (
 
 from categories.models import Category
 from telegram_bot.utils.currency_text import (
+    AMOUNT_PATTERN,
     CURRENCY_WORD,
     parse_leading_amount,
 )
@@ -25,7 +26,7 @@ class TextCommandParser:
     CATEGORY_ONLY_PATTERN = r'^([а-яё\s]+)$'
     NATURAL_VOICE_PATTERN = (
         r'(?i)^(?:добавь|запиши|создай|потрать|расход)\s+'
-        r'(\d+(?:[.,]\d+)?)\s*'
+        rf'({AMOUNT_PATTERN})\s*'
         rf'({CURRENCY_WORD}\.?\s*)?'
         r'(?:в\s+)?(?:категори(?:ю|и)\s+)?(.+?)[.\s]*$'
     )
@@ -85,8 +86,8 @@ class TextCommandParser:
                 from telegram_bot.utils.currency_text import normalize_currency_token
 
                 return self._parse_amount_category(
-                    amount_str,
-                    category_name.strip(),
+                    re.sub(r'\s', '', amount_str),
+                    category_name.strip().strip('«»"\''),
                     currency=normalize_currency_token(currency_token),
                 )
                 
@@ -312,4 +313,4 @@ class TextCommandParser:
         result = CategoryResolver(self.user).resolve(name, transaction_type)
         if result.status == ResolveStatus.MATCHED:
             return result.match
-        return None 
+        return None
