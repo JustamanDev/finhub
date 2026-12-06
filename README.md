@@ -21,6 +21,17 @@ docker compose exec web python manage.py createsuperuser
 
 Подробнее: [docs/human/getting-started.md](docs/human/getting-started.md)
 
+## Как запустить тесты
+
+Нужно: Python 3.11, зависимости через `poetry install` и переменные `SECRET_KEY`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` в `.env` или окружении. Их читает `finhub/settings/base.py` при старте. Postgres и Redis для тестов не нужны: при `manage.py test` база подменяется на SQLite в памяти, кэш в development-настройках — заглушка.
+
+```bash
+poetry run python manage.py test                              # все тесты
+poetry run python manage.py test transactions.test_currency   # один файл: transactions/test_currency.py
+```
+
+Файл передаётся как модуль через точку, путь `transactions/test_currency.py` Django не примет. В Docker те же команды: `docker compose exec web python manage.py test`.
+
 ## Стек
 
 Python 3.11 · Django 4.2 · PostgreSQL · Redis · python-telegram-bot · Poetry · Docker
