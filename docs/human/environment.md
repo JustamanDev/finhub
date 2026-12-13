@@ -18,6 +18,17 @@
 | `DEBUG` | `True` (dev) | `False` на prod |
 | `ALLOWED_HOSTS` | — | Через запятую |
 
+## Ассистент (OwnerMe MCP, только чтение)
+
+| Переменная | Default | Описание |
+|------------|---------|----------|
+| `ASSISTANT_API_ENABLED` | `False` | Включает `/api/v1/assistant/`. Выключено — 404 |
+| `ASSISTANT_API_REQUIRE_HTTPS` | `True` | Не-HTTPS запрос получает 403. `False` только если `web` не виден снаружи |
+| `ASSISTANT_API_RATE` | `60/min` | Лимит запросов на ключ (кэш Redis на prod) |
+| `USE_X_FORWARDED_PROTO` | `False` | Prod за nginx с TLS: верить `X-Forwarded-Proto`. Только если прокси сам его ставит |
+
+Ключ — не переменная окружения FinHub: `python manage.py assistant_key issue …`, хранится в секретах OwnerMe MCP. Подробности: [../agent/assistant-mcp.md](../agent/assistant-mcp.md).
+
 ## Redis (production)
 
 | Переменная | Default |

@@ -135,6 +135,10 @@ flowchart LR
 
 Подробности: [currency.md](currency.md).
 
+## Ассистент (OwnerMe MCP)
+
+`assistant/` — read-only API для голосового ChatGPT через OwnerMe MCP. Вход только по `AssistantKey` (в базе SHA-256, срок, отзыв), только GET, только данные владельца ключа. `readmodel.py` считает сам, из тех же моделей, что бот: «свободно» как в `GoalService.get_free_funds_for_month`, остаток цели через `goals.ledger.ledger_totals`, даты повторов через `recurring.rhythm`. Курсы — только сохранённые `ExchangeRate`, в ЦБ не ходит. Счетов нет, поэтому `account_balances` всегда `not_tracked`. Подробности: [assistant-mcp.md](assistant-mcp.md).
+
 ## Django models (связи)
 
 ```
@@ -147,6 +151,7 @@ Category 1--* Budget
 Goal 1--* GoalLedgerEntry
 TelegramUser 1--1 User
 TelegramUser 1--1 UserState
+User 1--* AssistantKey  # read-only ключ OwnerMe MCP
 ExchangeRate — дневной курс валюты к рублю (ЦБ), не привязан к пользователю
 ```
 

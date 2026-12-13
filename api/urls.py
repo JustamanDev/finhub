@@ -24,6 +24,8 @@ urlpatterns = [
     # API v1 endpoints
     path('v1/', include([
         path('', include(v1_router.urls)),
+        # Read-only ключ ассистента, только v1
+        path('assistant/', include('assistant.urls')),
         # v1 Authentication endpoints
         path('auth/', include('djoser.urls')),
         path('auth/', include('djoser.urls.authtoken')),
