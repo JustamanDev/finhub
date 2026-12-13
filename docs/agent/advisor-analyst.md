@@ -1,8 +1,8 @@
 # Финансист — план
 
-**Status:** сделано в ветке `feature/advisor-analyst`. В прод попадёт после merge.  
-**Branch:** `feature/advisor-analyst`  
-**Канон поведения:** этот файл.
+**Status:** в проде (см. [state.md](state.md)). Исходная ветка — `feature/advisor-analyst`.  
+**Канон поведения:** этот файл.  
+**Дальше:** финансист объясняет прогноз и резервы, но не считает их сам — PA-04, PA-11 в [roadmap.md](roadmap.md), дизайн в [proactive-assistant.md](proactive-assistant.md) §3.8. Известный баг: «сегодня» по UTC (PA-16).
 
 ## Где лежит промпт
 
