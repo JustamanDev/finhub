@@ -15,6 +15,7 @@
 | 6 | [docs/agent/ideas.md](docs/agent/ideas.md) | Идеи, которые ещё не делаем |
 | — | [docs/agent/advisor-analyst.md](docs/agent/advisor-analyst.md) | Текущая работа: финансист |
 | — | [docs/agent/voice-input.md](docs/agent/voice-input.md) | Голос уже в проде, план как справочник |
+| — | [docs/agent/assistant-mcp.md](docs/agent/assistant-mcp.md) | Текущая работа: голосовой ChatGPT через OwnerMe MCP, только чтение |
 | — | [docs/agent/git-workflow.md](docs/agent/git-workflow.md) | Только при ветках / коммитах / PR |
 
 Полная карта: [docs/README.md](docs/README.md)

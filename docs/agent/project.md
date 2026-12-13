@@ -28,6 +28,7 @@
 | `recurring` | `RecurringTemplate` — ритм и ожидание, якорь `next_due` |
 | `debts` | `Debt`, `DebtPayment` — кому и сколько, без транзакции |
 | `telegram_bot` | `TelegramUser` (`base_currency`, `input_currencies`), `UserState`, `BotText`, handlers, services |
+| `assistant` | `AssistantKey` — read-only ключ для OwnerMe MCP; `readmodel.py` — чтение финансов без записи и без ЦБ. [assistant-mcp.md](assistant-mcp.md) |
 | `api` | URL routing v1 |
 
 **Не реализовано:** приложения `accounts`, `trading`, `analytics` и фронтенд. Повторы и долги есть. Список оставшихся идей: [ideas.md](ideas.md). Финансист собран в коде ветки: промпт `telegram_bot/prompts/advisor_analyst.txt`, план [advisor-analyst.md](advisor-analyst.md).
@@ -85,6 +86,8 @@ finhub/settings/
 - `POST /api/v1/budgets/quick_create/` — месячный бюджет
 - `GET /api/v1/budgets/categories_overview/`
 - `GET /api/v1/budgets/monthly_summary/?year=&month=`
+
+Ассистент — `assistant/views.py`, только `/api/v1/assistant/`, только GET и только ключ `Bearer fhk_…` (DRF Token здесь не принимается). `overview/`, `balances/`, `categories/`, `summary/`, `month-plan/`, `recurring/`, `debts/`. Выключено флагом `ASSISTANT_API_ENABLED`. Контракт: [assistant-mcp.md](assistant-mcp.md).
 
 Auth (djoser, `api/urls.py`): `POST /api/v1/auth/token/login/`, `POST /api/v1/auth/token/logout/`, пользователи на `/api/v1/auth/users/`. Те же пути есть без `v1`.
 

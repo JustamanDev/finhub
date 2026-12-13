@@ -42,6 +42,7 @@ LOCAL_APPS = [
     'recurring',
     'debts',
     'telegram_bot',
+    'assistant',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -204,4 +205,9 @@ DJOSER = {
 
 # API Configuration
 API_VERSION = '1.0.0'
-API_SUPPORTED_VERSIONS = ['v1'] 
+API_SUPPORTED_VERSIONS = ['v1']
+
+# Read-only API для голосового ассистента (OwnerMe MCP). docs/agent/assistant-mcp.md
+ASSISTANT_API_ENABLED = config('ASSISTANT_API_ENABLED', default=False, cast=bool)
+ASSISTANT_API_REQUIRE_HTTPS = config('ASSISTANT_API_REQUIRE_HTTPS', default=True, cast=bool)
+ASSISTANT_API_RATE = config('ASSISTANT_API_RATE', default='60/min') 
